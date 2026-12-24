@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIEM AI face check</title>
+<style>body{font-family:system-ui,sans-serif;background:#070b14;color:#dbe4f3;display:grid;place-items:center;min-height:100vh;margin:0}
+.box{background:#0f1626;padding:24px;border-radius:10px;width:min(440px,92vw);text-align:center}button{margin-top:12px;padding:10px 20px;border:0;border-radius:6px;background:#22d3ee;font-weight:600}
+a{color:#22d3ee}#message{min-height:1.4em}</style></head>
+<body><div class="box">
+<h2>Step 2: face check</h2>
+{% include "camera.html" %}
+<p><button id="verify">Verify my face</button></p>
+<p id="message" role="status">Starting camera...</p>
+<p><a href="/login">Cancel</a></p>
+</div>
+<script>
+const message=document.getElementById("message");
+startCamera().then(()=>message.textContent="Look straight at the camera.")
+  .catch(()=>message.textContent="Camera unavailable. Allow camera access and reload.");
+document.getElementById("verify").onclick=async event=>{
+  event.target.disabled=true; message.textContent="Checking...";
+  try{
+    const result=await send("/face/verify",{image:takePicture()});
+    if(result.redirect){location.href=result.redirect; return;}
+    message.textContent=result.error;
+  }catch(e){message.textContent="Could not check. Try again.";}
+  event.target.disabled=false;
+};
+</script>
+</body></html>

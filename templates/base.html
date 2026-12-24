@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIEM AI | {% block title %}SOC Console{% endblock %}</title>
+<style>
+:root{--bg:#070b14;--panel:#0f1626;--line:#1f2a40;--text:#dbe4f3;--muted:#7d8aa5;--accent:#22d3ee}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui,"Segoe UI",sans-serif;display:grid;grid-template-columns:200px 1fr;min-height:100vh}
+a{color:var(--accent);text-decoration:none}h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+nav{background:var(--panel);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px}
+nav .brand{font-size:18px;font-weight:800;margin:0 8px 18px;color:var(--text)}nav .brand span{color:var(--accent)}
+nav a.item{color:var(--text);padding:9px 10px;border-radius:6px;border-left:3px solid transparent}
+nav a.item:hover,nav a.on{background:#16213a;border-left-color:var(--accent)}
+nav form{margin-top:auto}
+main{padding:18px 22px;min-width:0}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:16px}
+header h1{font-size:19px;margin:0}
+.muted{color:var(--muted)}.mono{font-family:Consolas,ui-monospace,monospace}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px;overflow-x:auto}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:14px}
+.grid .panel{margin:0}
+.wide{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.kpi{border-top:3px solid currentColor}.kpi b{display:block;font-size:30px}.kpi small{color:var(--muted);text-transform:uppercase;font-size:11px}
+.Critical{color:#ff5c6c}.High{color:#ff9f43}.Medium{color:#ffd60a}.Low{color:#3ddc97}.info{color:var(--accent)}
+.badge{border:1px solid currentColor;border-radius:4px;padding:1px 8px;font-size:11px;font-weight:700;text-transform:uppercase}
+.tag{border:1px solid var(--line);border-radius:4px;padding:0 6px;font-size:11px;color:var(--muted);white-space:nowrap}
+table{width:100%;border-collapse:collapse}th{font-size:11px;text-transform:uppercase;color:var(--muted)}
+th,td{text-align:left;vertical-align:middle;padding:9px 8px;border-bottom:1px solid var(--line)}
+tbody tr{transition:opacity .4s,transform .4s}tbody tr[tabindex]{cursor:pointer}tbody tr:hover{background:#151f36}
+tr.leaving{opacity:0;transform:translateX(60px)}
+button,input,select,textarea{font:inherit;border-radius:6px;border:1px solid var(--line);padding:7px 12px;background:#16213a;color:var(--text)}
+button{cursor:pointer;font-weight:600}button.primary{background:var(--accent);color:#04121a;border:0}button.block{background:#e5484d;border:0;color:#fff}
+form{margin:0}.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.chip{border:1px solid var(--line);border-radius:99px;padding:3px 11px;color:var(--text)}.chip.on{border-color:var(--accent);color:var(--accent)}
+.row{display:grid;grid-template-columns:minmax(110px,1fr) 2fr 28px;gap:8px;align-items:center;margin:9px 0;font-size:13px}
+.timeline{display:flex;align-items:flex-end;gap:3px;height:90px}.timeline div{flex:1;max-width:28px;background:var(--accent);border-radius:3px 3px 0 0;min-height:3px}
+textarea{width:100%;margin:8px 0}
+.bar{height:8px;border-radius:4px;background:var(--accent)}
+.donut{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;flex:none}
+.donut span{width:80px;height:80px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-size:24px;font-weight:700}
+.legend{display:flex;gap:22px;align-items:center}.error{color:#ff5c6c}
+dialog{margin:0 0 0 auto;height:100%;max-height:100%;width:min(560px,100%);background:var(--panel);color:var(--text);border:0;border-left:1px solid var(--accent);padding:20px}
+dialog::backdrop{background:#000a}
+pre{background:#05080f;border:1px solid var(--line);border-radius:6px;padding:10px;white-space:pre-wrap;word-break:break-all;font-size:12px}
+@media(max-width:700px){body{grid-template-columns:1fr}nav{flex-direction:row;flex-wrap:wrap;align-items:center}nav .brand{margin:0 8px}nav form{margin:0 0 0 auto}}
+</style>
+</head>
+<body>
+<nav>
+  <a class="brand" href="/">SIEM<span>.AI</span></a>
+  <a class="item {{ 'on' if request.endpoint in ['home','upload','show'] }}" href="/">Overview</a>
+  <a class="item {{ 'on' if request.endpoint == 'live_page' }}" href="/live">Live monitor</a>
+  <a class="item {{ 'on' if request.endpoint == 'face_setup' }}" href="/face">Face login</a>
+  {% if user and user.role == "admin" %}<a class="item {{ 'on' if request.endpoint == 'users' }}" href="/users">Manage users</a>
+  <a class="item {{ 'on' if request.endpoint == 'settings' }}" href="/settings">Detection rules</a>
+  <a class="item {{ 'on' if request.endpoint == 'audit_log' }}" href="/audit">Audit log</a>{% endif %}
+  <form method="post" action="/logout"><button>Sign out</button></form>
+</nav>
+<main>
+<header>
+  <h1>{% block heading %}{% endblock %}</h1>
+  <div class="muted">{% if user %}{{ user.username }} ({{ "Admin" if user.role == "admin" else "SOC analyst" }}) &middot; {% endif %}<span id="clock" class="mono"></span></div>
+</header>
+{% block content %}{% endblock %}
+</main>
+<dialog id="drawer"><form method="dialog"><button>Close</button></form><div id="detail"></div></dialog>
+<script>
+const clock=()=>document.getElementById("clock").textContent=new Date().toLocaleString("en-GB");
+clock(); setInterval(clock,1000);
+const drawer=document.getElementById("drawer");
+function openDrawer(node){document.getElementById("detail").replaceChildren(node); drawer.showModal();}
+</script>
+{% block script %}{% endblock %}
+</body>
+</html>

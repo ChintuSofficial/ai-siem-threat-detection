@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+{% block heading %}Security overview{% endblock %}
+{% block content %}
+<form class="panel tools" method="post" action="/" enctype="multipart/form-data">
+  <strong>Ingest logs</strong> <input type="file" name="logfile" accept=".log,.txt,.csv"> <button class="primary">Analyse</button>
+  {% if error %}<span class="error">{{ error }}</span>{% endif %}
+</form>
+
+{% if scan %}
+<div class="tools">
+  <span class="mono">{{ scan.filename }}</span>
+  <span class="muted">{{ scan.total }} events, {{ scan.skipped }} lines skipped, {{ scan.results|length }} source IPs</span>
+  <span style="margin-left:auto">Export: <a href="/scan/{{ scan.id }}/report.pdf">PDF</a> | <a href="/scan/{{ scan.id }}/report.json">JSON</a> | <a href="/scan/{{ scan.id }}/report.csv">CSV</a></span>
+</div>
+<div class="grid">
+  {% for s in levels %}<div class="panel kpi {{ s }}"><b>{{ counts[s] }}</b><small>{{ s }} IPs</small></div>{% endfor %}
+  <div class="panel kpi info"><b>{{ handled }}</b><small>Blocked in this scan</small></div>
+</div>
+{% set n = active|length or 1 %}
+{% set c = 100 * counts["Critical"] / n %}{% set h = c + 100 * counts["High"] / n %}{% set m = h + 100 * counts["Medium"] / n %}
+<div class="grid wide">
+  <div class="panel"><h2>Severity distribution</h2>
+    <div class="legend">
+      <div class="donut" style="background:conic-gradient(#ff5c6c 0 {{ c }}%,#ff9f43 0 {{ h }}%,#ffd60a 0 {{ m }}%,{{ '#3ddc97' if active else '#1f2a40' }} 0)"><span>{{ active|length }}</span></div>
+      <div>{% for s in levels %}<div class="{{ s }}">&#9632; {{ s }}: {{ counts[s] }}</div>{% endfor %}</div>
+    </div>
+  </div>
+  <div class="panel"><h2>Attack types (number of IPs)</h2>
+    {% for name, total in attacks %}
+    <div class="row"><span>{{ name }}</span><div><div class="bar" style="width:{{ (100 * total / attacks[0][1])|round }}%"></div></div><span>{{ total }}</span></div>
+    {% else %}<p class="muted">No rule-based detections.</p>{% endfor %}
+  </div>
+</div>
+<div class="panel"><h2>Attack timeline (events from alerting IPs)</h2>
+  {% if timeline %}
+  {% set peak = timeline|map(attribute=1)|max %}
+  <div class="timeline">{% for when, n in timeline %}<div style="height:{{ (100 * n / peak)|round }}%" title="{{ when }}: {{ n }} events"></div>{% endfor %}</div>
+  <div class="tools muted" style="margin:6px 0 0;justify-content:space-between"><span>{{ timeline[0][0] }}</span><span>peak {{ peak }}</span><span>{{ timeline[-1][0] }}</span></div>
+  {% else %}<p class="muted">No timed events to show.</p>{% endif %}
+</div>
+<div class="panel">
+  <h2>Alert queue</h2>
+  <div class="tools">
+    <a class="chip {{ 'on' if not level }}" href="/scan/{{ scan.id }}">All alerts</a>
+    {% for s in levels %}<a class="chip {{ 'on' if level == s }}" href="/scan/{{ scan.id }}?level={{ s }}">{{ s }}</a>{% endfor %}
+    <input id="search" placeholder="Search IP or attack type" style="margin-left:auto">
+  </div>
+  <table>
+    <thead><tr><th>Severity</th><th>Risk</th><th>Source IP</th><th>Detection</th><th>Events (failed)</th><th>Case</th><th>Response</th></tr></thead>
+    <tbody id="alerts">
+    {% for r in rows %}
+    <tr tabindex="0" data-detail="d{{ loop.index }}">
+      <td><span class="badge {{ r.severity }}">{{ r.severity }}</span></td><td class="mono">{{ r.score }}</td><td class="mono">{{ r.ip }}<div class="muted">{{ country(r.ip) }}</div></td>
+      <td>{% for a in r.alerts %}<div>{{ a.name }} <span class="tag">{{ a.mitre }}</span></div>{% else %}<span class="muted">Anomaly only</span>{% endfor %}</td>
+      <td>{{ r.events }} ({{ r.failed }})</td>
+      <td><span class="tag">{{ cases[r.ip].status if r.ip in cases else "New" }}</span></td>
+      <td><form class="block-form" method="post" action="/scan/{{ scan.id }}/block"><input type="hidden" name="ip" value="{{ r.ip }}"><button class="block">Block IP</button></form></td>
+    </tr>
+    {% else %}<tr><td colspan="7" class="Low">No active alerts here.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <p class="muted">Select a row to investigate.</p>
+  {% for r in rows %}
+  <template id="d{{ loop.index }}"><div>
+    <h1 class="mono">{{ r.ip }}</h1>
+    <p><span class="badge {{ r.severity }}">{{ r.severity }}</span> Risk {{ r.score }}/100{% if r.unusual %} &middot; AI: unusual behaviour{% endif %}</p>
+    {% for a in r.alerts %}
+      <h2>{{ a.name }}</h2>
+      <p><span class="tag">MITRE {{ a.mitre }}</span>{% if a.owasp %} <span class="tag">OWASP {{ a.owasp }}</span>{% endif %}</p>
+      <p>Evidence: {{ a.evidence }}</p><p class="muted">Recommended action: {{ a.action }}</p>
+    {% endfor %}
+    <h2>Case</h2>
+    {% set case = cases.get(r.ip) %}
+    <form method="post" action="/scan/{{ scan.id }}/case">
+      <input type="hidden" name="ip" value="{{ r.ip }}">
+      <select name="status">{% for st in statuses %}<option {{ 'selected' if case and case.status == st }}>{{ st }}</option>{% endfor %}</select>
+      <textarea name="note" rows="3" maxlength="1000" placeholder="Analyst notes">{{ case.note if case }}</textarea>
+      <button class="primary">Save case</button>
+      {% if case %}<span class="muted">Last updated by {{ case.analyst }}, {{ case.updated }}</span>{% endif %}
+    </form>
+    <h2>Recent log lines from this IP</h2>
+    <pre>{% for line in r.samples or [] %}{{ line }}
+{% else %}Not stored for this older scan.{% endfor %}</pre>
+  </div></template>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if scan and closed %}
+<div class="panel"><h2>Closed cases ({{ closed|length }})</h2>
+  <table>{% for ip, c in closed %}
+    <tr><td class="mono">{{ ip }}</td><td><span class="tag">{{ c.status }}</span></td><td>{{ c.note }}</td><td class="muted">{{ c.analyst }}, {{ c.updated }}</td>
+      <td><form method="post" action="/scan/{{ scan.id }}/case"><input type="hidden" name="ip" value="{{ ip }}"><input type="hidden" name="note" value="{{ c.note }}"><input type="hidden" name="status" value="Investigating"><button>Reopen</button></form></td></tr>
+  {% endfor %}</table>
+</div>
+{% endif %}
+
+{% if blocked %}
+<div class="panel"><h2>Blocked IPs ({{ blocked|length }})</h2>
+  <p><a href="/block_ips.sh">Download firewall script</a> <span class="muted">Review it, then run it on the server to apply the blocks.</span></p>
+  <table>{% for ip, when in blocked.items() %}
+    <tr><td class="mono">{{ ip }}</td><td class="muted">{{ when }}</td>
+      <td><form method="post" action="{{ '/scan/%d/unblock' % scan.id if scan else '/unblock' }}"><input type="hidden" name="ip" value="{{ ip }}"><button>Undo</button></form></td></tr>
+  {% endfor %}</table>
+</div>
+{% endif %}
+
+{% if history %}
+<div class="panel"><h2>Recent scans</h2>
+  <table>{% for h in history %}<tr><td><a href="/scan/{{ h.id }}">{{ h.filename }}</a></td><td>{{ h.created }}</td><td>{{ h.total }} events</td></tr>{% endfor %}</table>
+</div>
+{% endif %}
+{% endblock %}
+{% block script %}
+<script>
+document.querySelectorAll(".block-form").forEach(form=>form.addEventListener("submit",event=>{
+  event.preventDefault(); form.closest("tr").classList.add("leaving"); setTimeout(()=>form.submit(),400);
+}));
+document.querySelectorAll("tr[data-detail]").forEach(row=>{
+  const open=event=>{
+    if(event.target.closest("form")) return;
+    openDrawer(document.getElementById(row.dataset.detail).content.cloneNode(true));
+  };
+  row.addEventListener("click",open);
+  row.addEventListener("keydown",event=>{if(event.key==="Enter") open(event);});
+});
+const search=document.getElementById("search");
+if(search) search.addEventListener("input",()=>{
+  const term=search.value.toLowerCase();
+  document.querySelectorAll("#alerts tr").forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(term));
+});
+</script>
+{% endblock %}

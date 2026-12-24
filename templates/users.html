@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block heading %}Manage users{% endblock %}
+{% block content %}
+<div class="panel"><h2>Add SOC analyst</h2>
+<form method="post" class="tools">
+  <input name="username" placeholder="Username" required>
+  <input type="password" name="password" placeholder="Password (8+ characters)" autocomplete="new-password" required>
+  <button class="primary">Add analyst</button>
+</form>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+</div>
+<div class="panel"><h2>Users</h2>
+<table><tr><th>Username</th><th>Role</th><th></th></tr>
+{% for u in users %}
+<tr><td>{{ u.username }}</td><td>{{ "Admin" if u.role == "admin" else "SOC analyst" }}</td>
+<td>{% if u.role == "analyst" %}<form method="post" action="/users/{{ u.id }}/delete"><button>Remove</button></form> <form method="post" action="/users/{{ u.id }}/face/reset" style="display:inline"><button>Reset face</button></form>{% endif %}</td></tr>
+{% endfor %}
+</table>
+</div>
+{% endblock %}

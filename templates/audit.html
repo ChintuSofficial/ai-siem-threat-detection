@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Audit log{% endblock %}
+{% block heading %}Audit log{% endblock %}
+{% block content %}
+<div class="panel"><table>
+  <thead><tr><th>Time</th><th>User</th><th>Action</th><th>Detail</th></tr></thead>
+  <tbody>{% for e in entries %}<tr><td class="mono">{{ e.time }}</td><td>{{ e.user }}</td><td>{{ e.action }}</td><td>{{ e.detail }}</td></tr>
+  {% else %}<tr><td colspan="4" class="muted">Nothing recorded yet.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

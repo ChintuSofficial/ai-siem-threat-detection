@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Detection rules{% endblock %}
+{% block heading %}Detection rules{% endblock %}
+{% block content %}
+<form class="panel" method="post">
+  <table>
+    {% for name, label in [("brute_threshold", "Fast brute force: failed logins"), ("window_minutes", "Fast brute force: within minutes"), ("slow_threshold", "Slow brute force: failed logins"), ("slow_window_minutes", "Slow brute force: within minutes"), ("scan_threshold", "Directory scan: missing pages")] %}
+    <tr><td>{{ label }}</td><td><input type="number" name="{{ name }}" min="1" max="10000" value="{{ s[name] }}" required></td></tr>
+    {% endfor %}
+    <tr><td>Trusted IPs (never alerted)</td><td><input name="whitelist" value="{{ s.whitelist }}" placeholder="203.0.113.10 198.51.100.4" size="40"></td></tr>
+  </table>
+  <p><button class="primary">Save rules</button>
+    {% if saved %}<span class="Low">Saved. New scans use these rules.</span>{% endif %}
+    {% if error %}<span class="error">{{ error }}</span>{% endif %}</p>
+</form>
+<div class="panel"><h2>Notifications</h2>
+  <p>{{ "Configured: Critical alerts are sent out." if notifications else "Not configured. Add Telegram or email settings to .env to enable them." }}</p>
+</div>
+{% endblock %}

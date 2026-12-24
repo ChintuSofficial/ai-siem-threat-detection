@@ -1,0 +1,19 @@
+<video id="video" autoplay muted playsinline style="width:100%;max-width:400px;border-radius:8px;background:#000;transform:scaleX(-1)"></video>
+<script>
+const video=document.getElementById("video");
+async function startCamera(){
+  video.srcObject=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480}});
+  await video.play();
+}
+function takePicture(){
+  if(!video.videoWidth) throw new Error("The camera is not ready.");
+  const canvas=document.createElement("canvas");
+  canvas.width=video.videoWidth; canvas.height=video.videoHeight;
+  canvas.getContext("2d").drawImage(video,0,0);
+  return canvas.toDataURL("image/jpeg",0.9);
+}
+async function send(url,data){
+  const res=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+  return res.json();
+}
+</script>

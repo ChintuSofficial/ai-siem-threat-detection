@@ -1,0 +1,155 @@
+Keywords,Date and Time,Source,Event ID,Task Category
+Audit Failure,23-12-2026 10:00:00,Microsoft-Windows-Security-Auditing,4625,Logon,"An account logon event.
+
+Subject:
+	Account Name:	-
+
+Account:
+	Account Name:	administrator
+
+Network Information:
+	Source Network Address:	203.0.113.60
+"
+Audit Failure,23-12-2026 10:00:01,Microsoft-Windows-Security-Auditing,4625,Logon,"An account logon event.
+
+Subject:
+	Account Name:	-
+
+Account:
+	Account Name:	administrator
+
+Network Information:
+	Source Network Address:	203.0.113.60
+"
+Audit Failure,23-12-2026 10:00:02,Microsoft-Windows-Security-Auditing,4625,Logon,"An account logon event.
+
+Subject:
+	Account Name:	-
+
+Account:
+	Account Name:	administrator
+
+Network Information:
+	Source Network Address:	203.0.113.60
+"
+Audit Failure,23-12-2026 10:00:03,Microsoft-Windows-Security-Auditing,4625,Logon,"An account logon event.
+
+Subject:
+	Account Name:	-
+
+Account:
+	Account Name:	administrator
+
+Network Information:
+	Source Network Address:	203.0.113.60
+"
+Audit Failure,23-12-2026 10:00:04,Microsoft-Windows-Security-Auditing,4625,Logon,"An account logon event.
+
+Subject:
+	Account Name:	-
+
+Account:
+	Account Name:	administrator
+
+Network Information:
+	Source Network Address:	203.0.113.60
+"
+Audit Failure,23-12-2026 10:00:05,Microsoft-Windows-Security-Auditing,4625,Logon,"An account logon event.
+
+Subject:
+	Account Name:	-
+
+Account:
+	Account Name:	administrator
+
+Network Information:
+	Source Network Address:	203.0.113.60
+"
+Audit Failure,23-12-2026 10:00:06,Microsoft-Windows-Security-Auditing,4625,Logon,"An account logon event.
+
+Subject:
+	Account Name:	-
+
+Account:
+	Account Name:	administrator
+
+Network Information:
+	Source Network Address:	203.0.113.60
+"
+Audit Failure,23-12-2026 10:00:07,Microsoft-Windows-Security-Auditing,4625,Logon,"An account logon event.
+
+Subject:
+	Account Name:	-
+
+Account:
+	Account Name:	administrator
+
+Network Information:
+	Source Network Address:	203.0.113.60
+"
+Audit Failure,23-12-2026 10:00:08,Microsoft-Windows-Security-Auditing,4625,Logon,"An account logon event.
+
+Subject:
+	Account Name:	-
+
+Account:
+	Account Name:	administrator
+
+Network Information:
+	Source Network Address:	203.0.113.60
+"
+Audit Failure,23-12-2026 10:00:09,Microsoft-Windows-Security-Auditing,4625,Logon,"An account logon event.
+
+Subject:
+	Account Name:	-
+
+Account:
+	Account Name:	administrator
+
+Network Information:
+	Source Network Address:	203.0.113.60
+"
+Audit Failure,23-12-2026 10:00:10,Microsoft-Windows-Security-Auditing,4625,Logon,"An account logon event.
+
+Subject:
+	Account Name:	-
+
+Account:
+	Account Name:	administrator
+
+Network Information:
+	Source Network Address:	203.0.113.60
+"
+Audit Failure,23-12-2026 10:00:11,Microsoft-Windows-Security-Auditing,4625,Logon,"An account logon event.
+
+Subject:
+	Account Name:	-
+
+Account:
+	Account Name:	administrator
+
+Network Information:
+	Source Network Address:	203.0.113.60
+"
+Audit Success,23-12-2026 10:00:20,Microsoft-Windows-Security-Auditing,4624,Logon,"An account logon event.
+
+Subject:
+	Account Name:	-
+
+Account:
+	Account Name:	administrator
+
+Network Information:
+	Source Network Address:	203.0.113.60
+"
+Audit Success,23-12-2026 10:00:30,Microsoft-Windows-Security-Auditing,4624,Logon,"An account logon event.
+
+Subject:
+	Account Name:	-
+
+Account:
+	Account Name:	administrator
+
+Network Information:
+	Source Network Address:	192.0.2.15
+"

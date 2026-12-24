@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Live monitor{% endblock %}
+{% block heading %}Live monitor{% endblock %}
+{% block content %}
+<div class="grid">
+  <div class="panel kpi info"><b id="k-events">0</b><small>Events</small></div>
+  <div class="panel kpi High"><b id="k-alerts">0</b><small>Active alerts</small></div>
+  <div class="panel kpi Critical"><b id="k-critical">0</b><small>Critical</small></div>
+  <div class="panel kpi Low"><b id="k-blocked">0</b><small>Blocked IPs</small></div>
+</div>
+<div class="tools">
+  <button id="sound" type="button">Turn sound on</button>
+  <form method="post" action="/live/save"><button class="primary">Save as scan and respond</button></form>
+  <span class="muted">To update a case, save as scan first. Source: <code>live/live.log</code>. <span id="status">Waiting for data...</span></span>
+</div>
+<div class="panel"><h2>Incoming alerts</h2>
+<table><thead><tr><th>Severity</th><th>Risk</th><th>Source IP</th><th>Detection</th><th>Response</th></tr></thead><tbody id="rows"></tbody></table>
+</div>
+{% endblock %}
+{% block script %}
+<script>
+async function blockIp(ip,row,button){
+  button.disabled=true;
+  const res=await fetch("/live/block",{method:"POST",body:new URLSearchParams({ip})});
+  if(res.ok){row.remove();}
+  else{button.disabled=false; alert((await res.json()).error);}
+}
+// Browsers allow sound only after a click, so the analyst switches it on.
+let audio=null, soundOn=false;
+const seen=new Set();
+function beep(critical){
+  const count=critical?3:1;
+  for(let i=0;i<count;i++){
+    const tone=audio.createOscillator(), volume=audio.createGain(), start=audio.currentTime+i*0.3;
+    tone.type="square"; tone.frequency.value=critical?950:600; volume.gain.value=0.15;
+    tone.connect(volume).connect(audio.destination);
+    tone.start(start); tone.stop(start+0.2);
+  }
+}
+document.getElementById("sound").onclick=event=>{
+  audio=audio||new AudioContext(); audio.resume();
+  soundOn=!soundOn;
+  event.target.textContent=soundOn?"Turn sound off":"Turn sound on";
+  if(soundOn) beep(false);   // test tone
+};
+function alarm(alerts){
+  // Sound once per new finding, not on every refresh.
+  const fresh=[];
+  for(const r of alerts) for(const a of r.alerts){
+    const key=r.ip+"|"+a.name;
+    if(!seen.has(key)){seen.add(key); fresh.push(r);}
+  }
+  if(soundOn && fresh.length) beep(fresh.some(r=>r.severity==="Critical"));
+}
+// textContent only: log text must never be treated as HTML
+function investigate(r){
+  const box=document.createElement("div");
+  const add=(tag,text)=>{const el=document.createElement(tag); el.textContent=text; box.append(el);};
+  add("h1",r.ip); add("p",r.severity+" | risk "+r.score+"/100 | "+r.country);
+  for(const a of r.alerts){
+    add("h2",a.name); add("p","MITRE "+a.mitre+(a.owasp?" | OWASP "+a.owasp:""));
+    add("p","Evidence: "+a.evidence); add("p","Recommended action: "+a.action);
+  }
+  add("h2","Recent log lines from this IP"); add("pre",(r.samples||[]).join("\n"));
+  openDrawer(box);
+}
+async function refresh(){
+  const status=document.getElementById("status");
+  try{
+    const res=await fetch("/live/data"); if(!res.ok) throw new Error();
+    const data=await res.json(), body=document.getElementById("rows"); body.replaceChildren();
+    if(data.total===0) seen.clear();   // a new run started
+    alarm(data.results.filter(r=>r.alerts.length));
+    for(const r of data.results.filter(r=>r.alerts.length)){
+      const tr=body.insertRow(); tr.tabIndex=0;
+      tr.onclick=event=>{if(!event.target.closest("button")) investigate(r);};
+      tr.onkeydown=event=>{if(event.key==="Enter") investigate(r);};
+      // textContent only: log text must never be treated as HTML
+      const badge=document.createElement("span"); badge.className="badge "+r.severity; badge.textContent=r.severity;
+      tr.insertCell().append(badge);
+      [r.score,r.ip,r.alerts.map(a=>a.name).join(", ")].forEach(v=>tr.insertCell().textContent=v);
+      const button=document.createElement("button");
+      button.textContent="Block IP"; button.className="block";
+      button.onclick=()=>blockIp(r.ip,tr,button);
+      tr.insertCell().append(button);
+    }
+    document.getElementById("k-events").textContent=data.total;
+    document.getElementById("k-alerts").textContent=body.rows.length;
+    document.getElementById("k-critical").textContent=data.results.filter(r=>r.severity==="Critical").length;
+    document.getElementById("k-blocked").textContent=data.blocked;
+    status.textContent="Live: updated "+new Date().toLocaleTimeString("en-GB");
+  }catch(e){status.textContent="Cannot reach the app. Is it running and are you signed in?";}
+  setTimeout(refresh,2000);
+}
+refresh();
+</script>
+{% endblock %}
