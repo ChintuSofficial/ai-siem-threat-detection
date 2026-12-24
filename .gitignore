@@ -1,0 +1,7 @@
+__pycache__/
+.pytest_cache/
+siem.db
+.env
+models/
+.secret_key
+live/

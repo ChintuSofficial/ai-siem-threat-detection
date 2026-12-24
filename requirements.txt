@@ -1,0 +1,7 @@
+flask
+scikit-learn
+fpdf2
+python-dotenv
+geoip2
+opencv-python-headless
+pytest
